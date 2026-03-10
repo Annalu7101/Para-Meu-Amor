@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosso Spotify Personalizado</title>
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-black: #121212;
+            --spotify-dark-gray: #181818;
+            --spotify-light-gray: #282828;
+            --text-base: #b3b3b3;
+            --text-white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--spotify-black);
+            color: var(--text-white);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- TELA DE LOGIN / SENHA --- */
+        #tela-senha {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--spotify-black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* Fica por cima de tudo */
+        }
+
+        .login-box {
+            background-color: var(--spotify-dark-gray);
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .login-box h1 {
+            color: var(--spotify-green);
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .login-box p {
+            color: var(--text-base);
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .senha-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--spotify-light-gray);
+            background-color: var(--spotify-black);
+            color: var(--text-white);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .senha-input:focus {
+            outline: none;
+            border-color: var(--spotify-green);
+        }
+
+        .btn-entrar {
+            background-color: var(--spotify-green);
+            color: var(--spotify-black);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn-entrar:hover {
+            transform: scale(1.02);
+        }
+
+        #mensagem-erro {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- Ocultar o conteúdo principal inicialmente --- */
+        #conteudo-principal {
+            display: none;
+            width: 100%;
+            /* As mesmas regras do body anterior para manter o layout */
+            flex-direction: row;
+        }
+
+        /* Sidebar simples */
+        .sidebar {
+            width: 250px;
+            background-color: #000000;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100vh;
+        }
+
+        .sidebar h2 {
+            font-size: 24px;
+            color: var(--text-white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item {
+            color: var(--text-base);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            color: var(--text-white);
+        }
+
+        /* Conteúdo Principal */
+        .main-content {
+            flex: 1;
+            background: linear-gradient(180deg, #2b1055 0%, var(--spotify-black) 40%);
+            padding: 20px 40px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        /* Header (Estilo Playlist) */
+        .header {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--spotify-light-gray);
+            margin-bottom: 30px;
+        }
+
+        .header img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            box-shadow: 0 4px 60px rgba(0,0,0,0.5);
+        }
+
+        .header-info p {
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .header-info h1 {
+            font-size: 72px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .header-info span {
+            color: var(--text-base);
+            font-size: 14px;
+        }
+
+        /* Seções Gerais */
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2.section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--spotify-light-gray);
+            padding-bottom: 10px;
+        }
+
+        /* Grid de Músicas/Fotos */
+        .track-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--spotify-dark-gray);
+            padding: 16px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            background-color: var(--spotify-light-gray);
+        }
+
+        .card img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card p {
+            color: var(--text-base);
+            font-size: 14px;
+        }
+
+        /* Sobre Nós & Contador */
+        .about-box {
+            background-color: var(--spotify-dark-gray);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .counter {
+            font-size: 48px;
+            color: var(--spotify-green);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        /* Review de Momentos */
+        .moments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .moment-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: var(--spotify-dark-gray);
+            border-radius: 6px;
+        }
+        
+        .moment-row span {
+            color: var(--spotify-green);
+            font-weight: bold;
+        }
+
+        /* Mensagem e Céu */
+        .sky-container {
+            text-align: center;
+            background-color: var(--spotify-dark-gray);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .message-box {
+            background-color: rgba(29, 185, 84, 0.1);
+            border-left: 4px solid var(--spotify-green);
+            padding: 20px;
+            font-size: 18px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="tela-senha">
+        <div class="login-box">
+            <h1>Acesso Restrito 🔒</h1>
+            <p>Para desbloquear nossa playlist, responda:</p>
+            <p>Qual é o apelido carinhoso que eu coloquei no seu contato salvo?</p>
+            
+            <input type="text" id="input-senha" class="senha-input" placeholder="Digite aqui...">
+            <button class="btn-entrar" onclick="verificarSenha()">Desbloquear</button>
+            <p id="mensagem-erro">Ops, essa não é a resposta certa, amor! Tente de novo.</p>
+        </div>
+    </div>
+
+    <div id="conteudo-principal">
+        <div class="sidebar">
+            <h2>Nosso Oráculo:</h2>
+            <a class="menu-item" href="#musicas">Tua Frequência em Mim</a>
+            <a class="menu-item" href="#sobre">A Dualidade Sagrada</a>
+            <a class="menu-item" href="#review">O Arcano Vivido</a>
+            <a class="menu-item" href="#ceu">Nossa Alquimia</a>
+            <a class="menu-item" href="#mensagem">Tua Luz</a>
+            <a class="menu-item" href="#almanaque">Almanaque</a>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <img src="7.jpeg" alt="Nossa Foto">
+                <div class="header-info">
+                    <p>Playlist Privada</p>
+                    <h1>O Eco do Nosso Éden</h1>
+                    <span>Criada para a minha cigana, meio feiticeira, meio anjo! ♥</span>
+                </div>
+            </div>
+
+            <section id="musicas">
+                <h2 class="section-title">Tua Frequência em Mim</h2>
+                <div class="track-grid">
+                    <div class="card">
+                        <img src="2.jpeg" alt="Foto Nossa">
+                        <h3>Carnaval</h3>
+                        <p>Marina Sena</p>
+                    </div>
+                    <div class="card">
+                        <img src="3.jpeg" alt="Foto Nossa">
+                        <h3>Cama E Mesa</h3>
+                        <p>Agepê</p>
+                    </div>
+                    <div class="card">
+                        <img src="4.jpeg" alt="Foto Nossa">
+                        <h3>Parece Destino</h3>
+                        <p>Pibara</p>
+                    </div>
+                    <div class="card">
+                        <img src="6.jpeg" alt="Foto Nossa">
+                        <h3>Deusa</h3>
+                        <p>BK</p>
+                    </div>
+                    <div class="card">
+                        <img src="10.jpeg" alt="Foto Nossa">
+                        <h3>Ogum</h3>
+                        <p>Zeca Pagodinho</p>
+                    </div>
+                </div>
+                <br>
+                <div class="track-grid">
+                    <div class="card">
+                        <img src="1.jpeg" alt="Foto Nossa">
+                        <h3>Hoje Eu Quero <br>Me Perder</h3>
+                        <p>Lagum</p>
+                    </div>
+                    <div class="card">
+                        <img src="9.jpeg" alt="Foto Nossa">
+                        <h3>She's My Favorite Incese</h3>
+                        <p>My Boy Arlo</p>
+                    </div>
+                     <div class="card">
+                        <img src="5.jpeg" alt="Foto Nossa">
+                        <h3>Códigos</h3>
+                        <p>Carol Biazin</p>
+                    </div>
+                    <div class="card">
+                        <img src="8.jpeg" alt="Foto Nossa">
+                        <h3>Sobrenatural</h3>
+                        <p>Ryan Fidelis</p>
+                    </div>
+                    <div class="card">
+                        <img src="11.jpeg" alt="Foto Nossa">
+                        <h3>Serena</h3>
+                        <p>IVYSON</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sobre">
+                <h2 class="section-title">A Dualidade Sagrada</h2>
+                <div class="about-box">
+                    <h3>O Despertar das Minhas Cores</h3>
+                    <p>Desde que nossos Arcanos se cruzaram, o cinza deu lugar ao arco-íris do teu olhar.</p>
+                    <p>A Trama do Nosso Tempo:</p>
+                    <div class="counter" id="tempo-juntas">Calculando...</div>
+                    <p>Anseio por cada Arcano que o destino ainda vai nos revelar.</p>
+                </div>
+            </section>
+
+            <section id="review">
+                <h2 class="section-title">O Arcano Vivido</h2>
+                <div class="moments-list">
+                    <div class="moment-row">
+                        <p>O primeiro beijo (Aquele frio na barriga impossível de esquecer)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>O primeiro encontro (As boboletas no estomago para que tudo desse certo)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>Dançar um samba abracadinhas (Sentimento de paz absurda, momento que repassa em minha mente em looping)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>Acordar em seus braços e ficar te admirando dormir (Sensação de casa, de conforto, de que encontrei meu lugar)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>Nossa primeira gira juntas (Aquele conforto e respeito em dividir de uma espiritualidade linda)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>Receber meu primeiro buquê de flores (Um sonho que foi antendido)</p>
+                        <span>♥</span>
+                    </div>
+                    <div class="moment-row">
+                        <p>Sua risada em momentos únicos (Que preenche meu peito de alegria)</p>
+                        <span>♥</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ceu">
+                <h2 class="section-title">Nossa Alquimia</h2>
+                <img src="12.png">
+            </section>
+
+            <section id="mensagem">
+                <h2 class="section-title">Tua Luz</h2>
+                <div class="message-box">
+                    "Nossa conexão é o som de um paraíso que a gente já conhece. Cada música aqui é um reflexo desse lugar sagrado que só nós duas habitamos."
+                </div>
+            </section>
+
+            <section id="almanaque">
+                <h2 class="section-title">Almanaque</h2>
+                <div class="about-box">
+                    <p> - Eco do Nosso Éden: A vibração de um paraíso particular. Não é apenas música, é a ressonância da alma em estado de harmonia absoluta.
+                        <br>
+                        - O Arcano Vivido: O mistério que deixou de ser segredo para se tornar real. Cada lembrança nossa é uma carta sagrada que só nós duas sabemos ler.
+                        <br>
+                        - A Dualidade Sagrada: O espelhamento perfeito. A união de duas forças distintas que encontram o equilíbrio no arcano dos Enamorados.
+                        <br>
+                        - Nossa Alquimia: A transmutação do eu e do você. É o ponto onde nossas essências se misturam para criar algo novo, indestrutível e muito mais forte.
+                        <br>
+                        - 21 Sóis: A contagem dos ciclos de luz. Cada amanhecer em que despertamos sob a mesma regência solar, compartilhando a mesma vida no mesmo plano.
+                        <br>
+                        - 3 Marés: O ritmo das nossas águas internas. Representa o fluxo das emoções e da intuição que nos guiou através das profundezas nestas três semanas.
+                        <br>
+                        - 1 Eternidade: O selo de fechamento. A afirmação de que nosso tempo não é linear, mas circular; um destino que não conhece fim, apenas continuidade.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // === CONFIGURAÇÃO DA SENHA ===
+        // Escreva a resposta certa aqui dentro das aspas (em letras minúsculas para facilitar)
+        const senhaCorreta = "dengo"; 
+
+        function verificarSenha() {
+            // Pega o que ela digitou e converte tudo para minúsculo para não dar erro se ela usar letra maiúscula
+            const senhaDigitada = document.getElementById('input-senha').value.toLowerCase().trim();
+            const mensagemErro = document.getElementById('mensagem-erro');
+            const telaSenha = document.getElementById('tela-senha');
+            const conteudoPrincipal = document.getElementById('conteudo-principal');
+
+            if (senhaDigitada === senhaCorreta) {
+                // Se acertar: esconde a tela de senha e mostra o site
+                telaSenha.style.display = 'none';
+                conteudoPrincipal.style.display = 'flex';
+                // Chama a função para calcular o tempo juntas só depois de abrir
+                calcularTempo();
+            } else {
+                // Se errar: mostra a mensagem de erro
+                mensagemErro.style.display = 'block';
+            }
+        }
+
+        // Permite apertar "Enter" no teclado para confirmar a senha
+        document.getElementById("input-senha").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                verificarSenha();
+            }
+        });
+
+        // === CONFIGURAÇÃO DO TEMPO JUNTAS ===
+        const dataInicio = new Date('2026-01-17T16:40:00'); 
+        
+        function calcularTempo() {
+            const dataAtual = new Date();
+            const diferencaTempo = Math.abs(dataAtual - dataInicio);
+            const diasJuntas = Math.ceil(diferencaTempo / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('tempo-juntas').innerText = diasJuntas + ' Sóis | 3 Marés | 1 Eternidade';
+        }
+    </script>
+</body>
+</html>
